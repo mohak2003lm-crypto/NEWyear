@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none}
-canvas{display:block;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -99,7 +99,7 @@ function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
 addEventListener('resize',resize);resize();
 const music=new Audio('muc.mp3');music.preload='auto';
 let started=false;
-addEventListener('click',()=>{started=true;start=null;music.currentTime=0;music.play().catch(()=>{});});
+cv.addEventListener('click',()=>{started=true;start=null;music.currentTime=0;music.play().catch(()=>{});});
 
 function stemPass(t){
   X.lineCap='round';
