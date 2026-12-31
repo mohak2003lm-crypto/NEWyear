@@ -118,7 +118,7 @@ const petals=Array.from({length:18},()=>({x:R(-40,580),y:R(0,960),vx:R(-10,14),v
 let W,H,D,k,ox,oy,start=null;
 function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const c of[cv,fl,fx]){c.width=W*D;c.height=H*D;}k=Math.min(W/540,H/960);ox=(W-540*k)/2;oy=(H-960*k)/2;}
 addEventListener('resize',resize);resize();
-const music=new Audio('muc.mp3'),music2=new Audio('mub.mp3');music.preload=music2.preload='auto';
+const music=new Audio('muc.mp3');music.preload='auto';music.loop=true;
 const CH=15,TYPE=CH+5.5;
 const POEM=[["All this I did without you","This was my loss"],["All this I want to do with you","This will be my gain"],["All this I would gladly have forgone for the sake of one minute of your company","for your laugh","your voice","your eyes, hair, lips, body"],["and above all for your sweet, ever-surprising mind"],["which is an enchanting quarry","in which it is my privilege","to delve"]];
 const poem=document.getElementById('poem'),box=poem.firstElementChild,pulse=document.getElementById('pulse');
@@ -138,7 +138,7 @@ POEM.forEach((para,pi)=>{
   clock+=1.5;
 });
 const END=chars[chars.length-1].at;
-let shown=0,cur=null,started=false,chapter=false;
+let shown=0,cur=null,started=false;
 function fit(){let z=Math.max(17,Math.min(22,innerWidth*.052));do{poem.style.fontSize=z+'px';z-=.5;}while(box.offsetHeight>poem.clientHeight-48&&z>11);}
 addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);fit();
 function typing(t){
@@ -148,14 +148,11 @@ function typing(t){
   }
   if(cur&&t>END+2){cur.classList.remove('cur');cur=null;}
 }
-function reset(){chars.forEach(c=>c.e.classList.remove('on','cur'));shown=0;cur=null;chapter=false;pulse.classList.remove('on');music2.pause();music.volume=1;}
+function reset(){chars.forEach(c=>c.e.classList.remove('on','cur'));shown=0;cur=null;pulse.classList.remove('on');}
 cv.addEventListener('click',()=>{
   if(started&&(performance.now()-start)/1000<END+4)return;
   reset();started=true;start=null;
   music.currentTime=0;music.play().catch(()=>{});
-  // unlock the second sound during the tap, so phones allow it later
-  music2.muted=true;
-  music2.play().then(()=>{if(!chapter){music2.pause();music2.currentTime=0;}music2.muted=false;}).catch(()=>{music2.muted=false;});
 });
 const loose=Array.from({length:60},(_,i)=>({f:flowers[i%N],at:CH+.5+R(0,4.5),vx:R(-28,28),vy:R(-8,26),s:R(12,24),p:R(0,TAU),life:R(5,9)}));
 const bits=Array.from({length:280},(_,i)=>({f:flowers[i%N],at:CH+1.5+R(0,4),dx:R(-45,45),dy:R(-45,45),vx:R(-22,22),vy:R(-38,8),s:R(4,13),life:R(2.5,5),pink:i%3}));
@@ -203,8 +200,6 @@ function frame(now){
   X=BG;X.setTransform(D,0,0,D,0,0);X.globalAlpha=1;X.fillStyle='#000';X.fillRect(0,0,W,H);
   X.setTransform(D*k,0,0,D*k,D*ox,D*oy);
   const sway=ease((t-CH)/2),gone=ease((t-CH-1.5)/4.5),dim=1-.65*ease((t-CH)/5);
-  if(t>=CH&&!chapter){chapter=true;music2.currentTime=0;music2.muted=false;music2.play().catch(()=>{});}
-  if(chapter){music.volume=1-ease((t-CH)/2);if(t>CH+2)music.pause();}
   const blur=ease((t-CH-.5)/4.5)*16,css=blur?`blur(${blur.toFixed(1)}px)`:'none';
   fl.style.filter=fl.style.webkitFilter=css;fl.style.opacity=1-gone;
   const amb=X.createRadialGradient(CX,CY,0,CX,CY,460);
