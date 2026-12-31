@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Found these</title>
-<meta name="claude:search" content="An animated romantic digital gift: a glowing pink flower blooms into a bouquet with a ribbon, beneath a full moon and drifting petals. Tap to replay.">
+<meta name="claude:search" content="An animated romantic digital gift: a glowing pink flower blooms into a bouquet with a ribbon, beneath a full moon and drifting petals. Tap to start.">
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none}
@@ -12,7 +12,7 @@ canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="A bouquet of glowing pink flowers under a full moon. found these, thought of you."></canvas>
+<canvas id="c" role="img" aria-label="A bouquet of glowing pink flowers under a full moon. A year's worth of thoughts, all leading back to you. Tap to start."></canvas>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d');
 const TAU=Math.PI*2,R=(a=0,b=1)=>a+Math.random()*(b-a);
@@ -97,7 +97,9 @@ const petals=Array.from({length:18},()=>({x:R(-40,580),y:R(0,960),vx:R(-10,14),v
 let W,H,D,k,ox,oy,start=null;
 function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;k=Math.min(W/540,H/960);ox=(W-540*k)/2;oy=(H-960*k)/2;}
 addEventListener('resize',resize);resize();
-addEventListener('pointerdown',()=>start=null);
+const music=new Audio('muc.mp3');music.preload='auto';
+let started=false;
+addEventListener('click',()=>{started=true;start=null;music.currentTime=0;music.play().catch(()=>{});});
 
 function stemPass(t){
   X.lineCap='round';
@@ -137,8 +139,8 @@ function spark(x,y,s,a){X.globalAlpha=clamp(a);X.drawImage(glow,x-s/2,y-s/2,s,s)
 let last=0;
 function frame(now){
   requestAnimationFrame(frame);
-  if(start===null)start=now;
-  const t=(now-start)/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+  if(start===null)start=now-900;
+  const t=started?(now-start)/1000:.9+.25*Math.sin(now/900),dt=Math.min(.05,(now-last)/1000);last=now;
   X.setTransform(D,0,0,D,0,0);X.globalAlpha=1;X.fillStyle='#000';X.fillRect(0,0,W,H);
   X.setTransform(D*k,0,0,D*k,D*ox,D*oy);
   const amb=X.createRadialGradient(CX,CY,0,CX,CY,460);
@@ -196,9 +198,11 @@ function frame(now){
   X.globalAlpha=ease((t-6.2)/2.6);
   X.font='300 19px ui-monospace,"SF Mono",Menlo,"Roboto Mono",Consolas,monospace';
   X.textBaseline='middle';X.fillStyle='#f6d3e1';X.shadowColor='#ff6fb0';X.shadowBlur=10*k*D;
-  const msg='found these, thought of you.',sp=1.6;
-  let x=CX-(X.measureText(msg).width+sp*(msg.length-1))/2;
-  for(const ch of msg){X.fillText(ch,x,82);x+=X.measureText(ch).width+sp;}
+  const sp=1.6;
+  ["A year's worth of thoughts,","all leading back to you."].forEach((line,i)=>{
+    let x=CX-(X.measureText(line).width+sp*(line.length-1))/2;
+    for(const ch of line){X.fillText(ch,x,68+i*30);x+=X.measureText(ch).width+sp;}
+  });
   X.shadowBlur=0;X.globalAlpha=1;
 }
 requestAnimationFrame(frame);
